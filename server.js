@@ -63,9 +63,17 @@ async function start() {
 
 
     // 2. Start Server
-    const server = app.listen(PORT, () => {
-      console.log(`🚀 Server: http://localhost:${PORT}`);
-    });
+    // const server = app.listen(PORT, () => {
+    //   console.log(`🚀 Server: http://localhost:${PORT}`);
+    // });
+
+    if (process.env.VERCEL !== "1") {
+      app.listen(PORT, () => {
+        console.log(`Server running on ${PORT}`);
+      });
+    }
+
+    module.exports = app;
 
     // 3. Set the AI Timeout (2 minutes)
     server.timeout = 120000;
