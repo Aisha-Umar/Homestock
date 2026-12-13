@@ -51,37 +51,24 @@ app.use('/api', indexRoutes)
 const uri = process.env.MONGO_URI
 const PORT = process.env.PORT || 3000
 
-// 1. Simplified Connection Function
-async function start() {
-  try {
-    console.log('Connecting to MongoDB...');
-    
-    // Connect simply
-    await mongoose.connect(uri);
-    console.log('✅ Connected to MongoDB (GroceriDB)');
-    console.log("Connected DB:", mongoose.connection.name);
+// Connect to the database
+mongoose.connect(uri)
+  .then(() => {
+    console.log('✅ Connected to MongoDB')
+    console.log('Connected DB:', mongoose.connection.name)
+  })
+  .catch((err) => {
+    console.error('❌ Database connection failed:', err.message)
+    if (process.env.VERCEL !== '1') process.exit(1)
+  })
 
-
-    // 2. Start Server
-    // const server = app.listen(PORT, () => {
-    //   console.log(`🚀 Server: http://localhost:${PORT}`);
-    // });
-
-    if (process.env.VERCEL !== "1") {
-      app.listen(PORT, () => {
-        console.log(`Server running on ${PORT}`);
-      });
-    }
-
-    module.exports = app;
-
-    // 3. Set the AI Timeout (2 minutes)
-    server.timeout = 120000;
-
-  } catch (err) {
-    console.error('❌ Database connection failed:', err.message);
-    process.exit(1); // Stop the app if DB isn't running
-  }
+// Start the server only on your own computer
+if (process.env.VERCEL !== '1') {
+  const server = app.listen(PORT, () => {
+    console.log(`🚀 Server: http://localhost:${PORT}`)
+  })
+  server.timeout = 120000
 }
 
-start();
+// Hand the app to Vercel (must be at the top level)
+module.exports = app
